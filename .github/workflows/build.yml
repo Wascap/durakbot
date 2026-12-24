@@ -33,10 +33,17 @@ jobs:
           import pathlib
           p = pathlib.Path("app/src/main/java/com/venice/durakbot/Engine.kt")
           s = p.read_text(encoding="utf-8")
-          old = "        val moves = hands[p].filter { it.beats(atk, trump) }\n            .map { Move.Defend(it) }.toMutableList()"
-          new = "        val moves = mutableListOf<Move>()\n        hands[p].filter { it.beats(atk, trump) }.forEach { moves.add(Move.Defend(it)) }"
-          if old in s:
-              s = s.replace(old, new)
+
+          old1 = "        val moves = hands[p].filter { it.beats(atk, trump) }\n            .map { Move.Defend(it) }.toMutableList()"
+          new1 = "        val moves = mutableListOf<Move>()\n        hands[p].filter { it.beats(atk, trump) }.forEach { moves.add(Move.Defend(it)) }"
+
+          old2 = "        val t = table.map { it.toMutableList() }"
+          new2 = "        val t = table.map { it.toMutableList() }.toMutableList()"
+
+          for old, new in ((old1, new1), (old2, new2)):
+              if old in s:
+                  s = s.replace(old, new)
+
           p.write_text(s, encoding="utf-8")
           print("patched")
           EOF
