@@ -27,10 +27,23 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: python make.py
+      - name: Patch engine
+        run: |
+          python - <<'EOF'
+          import pathlib
+          p = pathlib.Path("app/src/main/java/com/venice/durakbot/Engine.kt")
+          s = p.read_text(encoding="utf-8")
+          old = "        val moves = hands[p].filter { it.beats(atk, trump) }\n            .map { Move.Defend(it) }.toMutableList()"
+          new = "        val moves = mutableListOf<Move>()\n        hands[p].filter { it.beats(atk, trump) }.forEach { moves.add(Move.Defend(it)) }"
+          if old in s:
+              s = s.replace(old, new)
+          p.write_text(s, encoding="utf-8")
+          print("patched")
+          EOF
       - name: Build
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tail -n 80
+          gradle assembleDebug --no-daemon 2>&1 | tail -n 80
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
